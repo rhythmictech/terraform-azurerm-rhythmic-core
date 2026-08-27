@@ -44,10 +44,34 @@ variable "cost_action_group_short_name" {
 }
 
 variable "datadog_webhook_uri" {
-  description = "Datadog Azure webhook intake URI. When set, both Action Groups POST alerts to Datadog via a webhook receiver. Leave null to create receiver-less Action Groups (wire up later)."
+  description = "Datadog Azure webhook intake URI, wired DIRECTLY into both Action Groups' webhook receivers. CAUTION: a receiver's service_uri is returned by actionGroups/read, so any key embedded in it is readable by every subscription Reader; prefer datadog_webhook_api_key, which keeps the key out of Azure-readable configuration via the built-in relay. Mutually exclusive with datadog_webhook_api_key. Leave both null to create receiver-less Action Groups (wire up later)."
   type        = string
   default     = null
   sensitive   = true
+}
+
+variable "datadog_webhook_api_key" {
+  description = "Datadog API key for Action Group alert delivery. When set, the module creates a small Logic App relay that both Action Groups POST to; the relay adds this key as a DD-API-KEY header server-side, so the key never appears in the Reader-visible Action Group service_uri or in Azure-readable workflow configuration. Use a DEDICATED key: Datadog API keys cannot be scoped, so an independently revocable per-surface key is the only blast-radius control. Mutually exclusive with datadog_webhook_uri."
+  type        = string
+  default     = null
+  sensitive   = true
+
+  validation {
+    condition     = var.datadog_webhook_api_key == null || var.datadog_webhook_uri == null
+    error_message = "Set at most one of datadog_webhook_api_key (built-in relay, preferred) and datadog_webhook_uri (direct receiver URI)."
+  }
+}
+
+variable "datadog_site" {
+  description = "Datadog site domain the relay posts alerts to (datadoghq.com for US1, datadoghq.eu for EU1, us3.datadoghq.com, ...). Only used when datadog_webhook_api_key is set."
+  type        = string
+  default     = "datadoghq.com"
+}
+
+variable "relay_logic_app_name" {
+  description = "Name of the Logic App relay workflow. Only created when datadog_webhook_api_key is set."
+  type        = string
+  default     = "rhythmic-datadog-relay"
 }
 
 variable "tags" {

@@ -32,13 +32,15 @@ resource "azurerm_monitor_action_group" "account" {
   tags                = local.tags
 
   # Optional Datadog webhook: the dynamic block collapses to zero receivers when
-  # datadog_webhook_uri is null, so the Action Group can be wired up later.
+  # neither datadog_webhook_api_key (built-in relay, preferred) nor
+  # datadog_webhook_uri (direct URI) is set, so the Action Group can be wired
+  # up later.
   dynamic "webhook_receiver" {
     for_each = local.webhook_receivers
 
     content {
       name                    = "datadog"
-      service_uri             = var.datadog_webhook_uri
+      service_uri             = local.webhook_service_uri
       use_common_alert_schema = true
     }
   }
@@ -56,7 +58,7 @@ resource "azurerm_monitor_action_group" "cost" {
 
     content {
       name                    = "datadog"
-      service_uri             = var.datadog_webhook_uri
+      service_uri             = local.webhook_service_uri
       use_common_alert_schema = true
     }
   }
