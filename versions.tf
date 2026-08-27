@@ -5,10 +5,10 @@ terraform {
   required_version = ">= 1.9"
 
   required_providers {
-    # azurerm ONLY. This module creates a resource group and two Monitor Action
-    # Groups; the optional Datadog webhook receiver is a plain azurerm sub-block
-    # whose service_uri is an input string, so no datadog/azuread provider is
-    # needed here.
+    # azurerm ONLY. This module creates a resource group, two Monitor Action
+    # Groups and (optionally) the Logic App relay in relay.tf -- all azurerm
+    # resources. The Datadog side is reached with an input API key or URI
+    # string, so no datadog/azuread provider is needed here.
     #
     # v4 is the current major (subscription_id is mandatory in the provider
     # block on v4 -> the example sets it). Do not leave >= 3.x, which silently
